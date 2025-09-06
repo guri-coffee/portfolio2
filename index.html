@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ぐり | Lifestyle Web Writer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- AOS (Animate On Scroll) Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* Apply custom fonts to the body */
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #0c0a18; /* Deeper dark background for aurora */
+            color: #E5E7EB; /* Light text */
+            overflow-x: hidden; /* Prevent horizontal scroll */
+            position: relative;
+        }
+
+        /* Custom Pen Cursor */
+        html {
+            /* A custom SVG pen icon for the cursor. The numbers '4 20' set the cursor's hotspot to the pen's tip. */
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'%3E%3C/path%3E%3Cpath d='M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'%3E%3C/path%3E%3C/svg%3E") 4 20, auto;
+        }
+        /* Ensure clickable elements use the standard pointer for better UX */
+        a, button, input[type="submit"] {
+            cursor: pointer;
+        }
+        
+        /* Aurora Background Effect (UPDATED for GSAP control) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top left, rgba(167, 139, 250, 0.3), transparent 40%),
+                        radial-gradient(circle at bottom right, rgba(253, 224, 71, 0.3), transparent 40%);
+            z-index: -1;
+            /* GSAP will control the transform property */
+        }
+
+        /* Custom gradient for headings, inspired by coffee and cool tones */
+        .gradient-text {
+            background: linear-gradient(90deg, #a78bfa, #fde047);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        /* Glassmorphism effect for cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.1s ease; /* Smooth transition for tilt */
+        }
+        /* Hero background image zoom animation */
+        .hero-bg-animation {
+            animation: zoom-in 20s ease-out infinite;
+        }
+        @keyframes zoom-in {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        /* Scroll down indicator animation */
+        .scroll-down {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+        /* Typing cursor effect */
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background-color: #fde047;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        /* Canvas for particle effect */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+        /* Hero content visibility animation */
+        .hero-content-delayed {
+            opacity: 0;
+            transition: opacity 1s ease 0.5s;
+        }
+        .hero-content-delayed.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold tracking-wider gradient-text">ぐり</a>
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#profile" class="text-gray-300 hover:text-yellow-300 transition-colors duration-300">PROFILE</a>
+                <a href="#works" class="text-gray-300 hover:text-yellow-300 transition-colors duration-300">WORKS</a>
+                <a href="#philosophy" class="text-gray-300 hover:text-yellow-300 transition-colors duration-300">PHILOSOPHY</a>
+                <a href="#services" class="text-gray-300 hover:text-yellow-300 transition-colors duration-300">SERVICES</a>
+                <a href="#contact" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-2 px-4 rounded-full transition-all duration-300 shadow-lg shadow-yellow-400/20">CONTACT</a>
+            </nav>
+            <button id="mobile-menu-button" class="md:hidden text-gray-300 focus:outline-none"><i class="fas fa-bars fa-2x"></i></button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-gray-800/95 backdrop-blur-sm">
+            <a href="#profile" class="block text-center py-4 text-gray-300 hover:bg-gray-700">PROFILE</a>
+            <a href="#works" class="block text-center py-4 text-gray-300 hover:bg-gray-700">WORKS</a>
+            <a href="#philosophy" class="block text-center py-4 text-gray-300 hover:bg-gray-700">PHILOSOPHY</a>
+            <a href="#services" class="block text-center py-4 text-gray-300 hover:bg-gray-700">SERVICES</a>
+            <a href="#contact" class="block text-center py-4 text-gray-300 hover:bg-gray-700">CONTACT</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="h-screen flex items-center justify-center relative overflow-hidden">
+            <canvas id="particle-canvas"></canvas>
+            <img src="https://images.unsplash.com/photo-1511920183353-3c7c95a5742a?q=80&w=1974&auto=format&fit=crop" 
+                 onerror="this.onerror=null;this.src='https://placehold.co/1920x1080/111827/fde047?text=guri_coffee';"
+                 alt="カフェの背景画像" class="absolute top-0 left-0 w-full h-full object-cover opacity-10 hero-bg-animation">
+            <div id="hero-content" class="text-center z-10 p-4">
+                <h1 class="text-5xl md:text-7xl font-black mb-4 leading-tight">
+                    <span id="typing-effect" class="gradient-text"></span><span class="typing-cursor"></span>
+                </h1>
+                <p id="hero-subtitle" class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto hero-content-delayed">ライフスタイル専門Webライター「ぐり」</p>
+                <a id="hero-button" href="#contact" class="mt-8 inline-block bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg shadow-yellow-400/30 hero-content-delayed">
+                    お仕事の依頼はこちら
+                </a>
+            </div>
+            <a href="#profile" class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 text-gray-300 scroll-down">
+                <i class="fas fa-chevron-down fa-2x"></i>
+            </a>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile" class="py-20 md:py-32">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text" data-aos="fade-up">PROFILE</h2>
+                <p class="text-gray-400 mb-12" data-aos="fade-up" data-aos-delay="100">私について</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-12">
+                    <img src="https://placehold.co/400x400/1f2937/e5e7eb?text=guri_coffee" 
+                         onerror="this.onerror=null;this.src='https://placehold.co/400x400/1f2937/FFFFFF?text=Image+Not+Found';"
+                         alt="プロフィール写真" class="w-48 h-48 md:w-64 md:h-64 rounded-full object-cover shadow-2xl" data-aos="zoom-in">
+                    <div class="md:text-left max-w-xl" data-aos="fade-left" data-aos-delay="200">
+                        <h3 class="text-3xl font-bold text-white mb-4">ぐり</h3>
+                        <p class="text-gray-300 leading-relaxed">
+                           ライフスタイルを専門とするWebライター。ハンドルネームは、私の情熱そのものである「コーヒー」への探究心から生まれました。これは単なる名前ではなく、私の専門性を示すブランドです。
+                            <br><br>
+                            Webライター市場において、専門性は価値の源泉です。私は「コーヒー」という軸を通じて培った深い知識と、読者の心を動かすストーリーテリングで、貴社のビジネスに貢献します。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Works Section -->
+        <section id="works" class="py-20 md:py-32 bg-black/20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text" data-aos="fade-up">WORKS</h2>
+                    <p class="text-gray-400" data-aos="fade-up" data-aos-delay="100">執筆実績</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div data-aos="fade-right">
+                        <h3 class="text-2xl font-bold text-white mb-6">執筆ジャンル (一部抜粋)</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-center"><i class="fas fa-check-circle text-yellow-300 mr-3"></i>コーヒーメディア</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle text-yellow-300 mr-3"></i><a href="https://gri-labo.com/gmo-coin-review/" target="_blank" rel="noopener noreferrer" class="hover:underline">仮想通貨</a></li>
+                            <li class="flex items-center"><i class="fas fa-check-circle text-yellow-300 mr-3"></i>ゲーム解説</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle text-yellow-300 mr-3"></i>芸能人</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle text-yellow-300 mr-3"></i><a href="https://gri-labo.com/bikkore/" target="_blank" rel="noopener noreferrer" class="hover:underline">ポイ活</a></li>
+                            <li class="flex items-center"><i class="fas fa-check-circle text-yellow-300 mr-3"></i><a href="https://jitan-papa.com/2025/03/05/short-cut-housework/" target="_blank" rel="noopener noreferrer" class="hover:underline">時短家事</a></li>
+                        </ul>
+                    </div>
+                    <div class="glass-card rounded-xl group" data-aos="fade-left" data-aos-delay="200">
+                        <img src="https://images.unsplash.com/photo-1495474472287-4d713b22e8b4?q=80&w=2070&auto=format&fit=crop" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/600x400/1f2937/FFFFFF?text=Blog';"
+                             alt="ブログ" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300 rounded-t-xl">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">運営ブログ：Guri's Coffee Log</h3>
+                            <p class="text-gray-400 mb-4">コーヒーの専門知識やSEOの実践を兼ねて、自身のブログを運営しています。</p>
+                            <a href="https://gri-labo.com/" target="_blank" rel="noopener noreferrer" class="text-yellow-300 hover:text-yellow-200 font-semibold">ブログを見る &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Philosophy Section -->
+        <section id="philosophy" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text" data-aos="fade-up">MY PHILOSOPHY</h2>
+                    <p class="text-gray-400" data-aos="fade-up" data-aos-delay="100">大切にしていること</p>
+                </div>
+                <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 text-center">
+                    <div class="glass-card p-8 rounded-xl" data-aos="fade-up" data-aos-delay="200">
+                        <i class="fas fa-crown fa-3x text-yellow-300 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">フリーランスは事業主である</h3>
+                        <p class="text-gray-400">ライティングは事業です。クライアント獲得から品質管理、納期遵守、迅速なコミュニケーションまで、事業主としての視点を持ち、責任感を持ってプロジェクトを推進します。</p>
+                    </div>
+                    <div class="glass-card p-8 rounded-xl" data-aos="fade-up" data-aos-delay="300">
+                        <i class="fas fa-arrow-trend-up fa-3x text-yellow-300 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">「価値」の道を歩む</h3>
+                        <p class="text-gray-400">安価な労働力ではなく、「価値ある専門家」として貢献することを目指します。量をこなすのではなく、専門知識に基づいた質の高い記事で、クライアントの期待を超える成果を提供します。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-20 md:py-32 bg-black/20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text" data-aos="fade-up">SERVICES & SKILLS</h2>
+                    <p class="text-gray-400" data-aos="fade-up" data-aos-delay="100">対応可能な業務範囲と使用ツール</p>
+                </div>
+                <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <!-- Scope of Work -->
+                    <div data-aos="fade-right">
+                        <h3 class="text-2xl font-bold text-white mb-6 text-center">対応可能な業務範囲</h3>
+                        <div class="grid grid-cols-2 gap-6 text-center">
+                            <div class="glass-card p-6 rounded-xl"><i class="fas fa-sitemap fa-2x text-yellow-300 mb-2"></i><p>記事構成</p></div>
+                            <div class="glass-card p-6 rounded-xl"><i class="fas fa-pen-nib fa-2x text-yellow-300 mb-2"></i><p>本文執筆</p></div>
+                            <div class="glass-card p-6 rounded-xl"><i class="fas fa-images fa-2x text-yellow-300 mb-2"></i><p>画像選定</p></div>
+                            <div class="glass-card p-6 rounded-xl"><i class="fab fa-wordpress fa-2x text-yellow-300 mb-2"></i><p>入稿</p></div>
+                        </div>
+                    </div>
+                    <!-- Usable Tools -->
+                    <div data-aos="fade-left" data-aos-delay="200">
+                        <h3 class="text-2xl font-bold text-white mb-6 text-center">使用可能ツール</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+                            <div class="flex flex-col items-center"><i class="fab fa-wordpress fa-2x text-yellow-300 mb-2"></i><span>WordPress</span></div>
+                            <div class="flex flex-col items-center"><i class="fas fa-file-word fa-2x text-yellow-300 mb-2"></i><span>Google<br>ドキュメント</span></div>
+                            <div class="flex flex-col items-center"><i class="fas fa-file-excel fa-2x text-yellow-300 mb-2"></i><span>Google<br>スプレッドシート</span></div>
+                            <div class="flex flex-col items-center"><i class="fas fa-palette fa-2x text-yellow-300 mb-2"></i><span>Canva (Pro)</span></div>
+                            <div class="flex flex-col items-center"><i class="fas fa-search fa-2x text-yellow-300 mb-2"></i><span>キーワード<br>プランナー</span></div>
+                            <div class="flex flex-col items-center"><i class="fas fa-chart-line fa-2x text-yellow-300 mb-2"></i><span>Google<br>アナリティクス</span></div>
+                            <div class="flex flex-col items-center col-span-2 sm:col-span-2"><i class="fas fa-search-location fa-2x text-yellow-300 mb-2"></i><span>サーチコンソール</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text" data-aos="fade-up">CONTACT</h2>
+                    <p class="text-gray-400" data-aos="fade-up" data-aos-delay="100">お仕事のご依頼・ご相談</p>
+                </div>
+                <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div data-aos="fade-right">
+                        <div class="glass-card p-8 rounded-2xl h-full flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-white mb-6">ご依頼について</h3>
+                            <div class="space-y-4 text-gray-300">
+                                <div class="flex items-start"><i class="fas fa-clock fa-fw text-yellow-300 mt-1 mr-3"></i><div><strong>稼働時間:</strong><br>平日 2〜4時間 / 週 20〜32時間</div></div>
+                                <div class="flex items-start"><i class="fas fa-yen-sign fa-fw text-yellow-300 mt-1 mr-3"></i><div><strong>文字単価:</strong><br>1円〜 (内容によりご相談ください)</div></div>
+                                <div class="flex items-start"><i class="fas fa-calendar-check fa-fw text-yellow-300 mt-1 mr-3"></i><div><strong>納期目安:</strong><br>5,000字未満: 3日以内<br>5,000字以上: ご相談ください</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-8 md:p-12 rounded-2xl" data-aos="fade-left" data-aos-delay="200">
+                        <form action="#" method="post" class="space-y-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-300 mb-2">お名前</label>
+                                <input type="text" id="name" name="name" required class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all duration-300">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-300 mb-2">メールアドレス</label>
+                                <input type="email" id="email" name="email" required class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all duration-300">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-300 mb-2">お問い合わせ内容</label>
+                                <textarea id="message" name="message" rows="5" required class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all duration-300"></textarea>
+                            </div>
+                            <div class="text-center pt-4">
+                                <button type="submit" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-12 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg shadow-yellow-400/30">送信する</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-center py-8">
+        <div class="container mx-auto px-6">
+            <p class="text-gray-500">&copy; 2025 ぐり. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- GSAP (GreenSock Animation Platform) & ScrollTrigger Plugin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- AOS (Animate On Scroll) Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize AOS
+            AOS.init({
+                duration: 800,
+                once: true,
+            });
+
+            // --- Mobile Menu ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const navLinks = document.querySelectorAll('#mobile-menu a');
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            navLinks.forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+            // --- Header on Scroll ---
+            const header = document.getElementById('header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('bg-gray-900/80', 'shadow-lg', 'backdrop-blur-sm');
+                } else {
+                    header.classList.remove('bg-gray-900/80', 'shadow-lg', 'backdrop-blur-sm');
+                }
+            });
+
+            // --- Typing Effect ---
+            const typingElement = document.getElementById('typing-effect');
+            const subtitleElement = document.getElementById('hero-subtitle');
+            const buttonElement = document.getElementById('hero-button');
+            const textToType = "情熱を価値ある言葉に。";
+            let index = 0;
+
+            function type() {
+                if (index < textToType.length) {
+                    if (textToType.substring(index, index + 4) === "<br>") {
+                        typingElement.innerHTML += "<br>";
+                        index += 4;
+                    } else {
+                        typingElement.innerHTML += textToType.charAt(index);
+                        index++;
+                    }
+                    setTimeout(type, 100);
+                } else {
+                    typingElement.nextElementSibling.style.display = 'none';
+                    subtitleElement.classList.add('visible');
+                    buttonElement.classList.add('visible');
+                }
+            }
+            type();
+
+            // --- Interactive Character Particle Background ---
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particlesArray;
+
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/{};:[]';
+
+            const mouse = { x: null, y: null, radius: (canvas.height / 120) * (canvas.width / 120) };
+            window.addEventListener('mousemove', (event) => { mouse.x = event.x; mouse.y = event.y; });
+            
+            class Particle {
+                constructor(x, y, directionX, directionY, size, color) {
+                    this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color;
+                    this.text = characters.charAt(Math.floor(Math.random() * characters.length));
+                }
+                draw() {
+                    ctx.font = `${this.size * 10}px "Inter"`;
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.5)';
+                    ctx.fillText(this.text, this.x, this.y);
+                }
+                update() {
+                    if (this.x > canvas.width || this.x < 0) { this.directionX = -this.directionX; }
+                    if (this.y > canvas.height || this.y < 0) { this.directionY = -this.directionY; }
+                    let dx = mouse.x - this.x; let dy = mouse.y - this.y; let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius + this.size * 10) {
+                        if (mouse.x < this.x && this.x < canvas.width - this.size * 10) { this.x += 3; }
+                        if (mouse.x > this.x && this.x > this.size * 10) { this.x -= 3; }
+                        if (mouse.y < this.y && this.y < canvas.height - this.size * 10) { this.y += 3; }
+                        if (mouse.y > this.y && this.y > this.size * 10) { this.y -= 3; }
+                    }
+                    this.x += this.directionX; this.y += this.directionY; this.draw();
+                }
+            }
+
+            function init() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 12000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = (Math.random() * 1.5) + 1;
+                    let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                    let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                    let directionX = (Math.random() * 0.4) - 0.2;
+                    let directionY = (Math.random() * 0.4) - 0.2;
+                    particlesArray.push(new Particle(x, y, directionX, directionY, size, '#fde047'));
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, innerWidth, innerHeight);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                canvas.width = innerWidth;
+                canvas.height = innerHeight;
+                mouse.radius = ((canvas.height / 120) * (canvas.height / 120));
+                init();
+            });
+            
+            window.addEventListener('mouseout', () => { mouse.x = undefined; mouse.y = undefined; });
+
+            init();
+            animate();
+            
+            // --- 3D Tilt Effect for Cards ---
+            const tiltCards = document.querySelectorAll('.glass-card');
+
+            tiltCards.forEach(card => {
+                const glare = document.createElement('div');
+                glare.style.position = 'absolute'; glare.style.top = '0'; glare.style.left = '0';
+                glare.style.width = '100%'; glare.style.height = '100%';
+                glare.style.background = 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 60%)';
+                glare.style.opacity = '0'; glare.style.transition = 'opacity 0.3s ease';
+                glare.style.pointerEvents = 'none'; card.style.position = 'relative';
+                card.appendChild(glare);
+
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                    const { width, height } = rect;
+                    const rotateX = (y / height - 0.5) * -20;
+                    const rotateY = (x / width - 0.5) * 20;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+                    glare.style.opacity = '1';
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                    glare.style.opacity = '0';
+                });
+            });
+
+            // --- Scroll-linked Animations with GSAP ---
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Animate aurora background on scroll
+            gsap.to("body::before", {
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5,
+                },
+                transform: "translate(100px, 100px)",
+            });
+
+            // Animate hero content fade out on scroll
+            gsap.to("#hero-content", {
+                scrollTrigger: {
+                    trigger: "#hero",
+                    start: "top top",
+                    end: "80% top",
+                    scrub: 1,
+                },
+                opacity: 0,
+                y: -100,
+            });
+        });
+    </script>
+</body>
+</html>
